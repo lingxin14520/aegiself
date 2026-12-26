@@ -1,0 +1,31 @@
+// AegisELF demo policy, compiled to bytecode by `aegiself vmasm`.
+// Only decision logic lives here; the rest of the application stays native.
+
+fn license_check(uid, serial) {
+    if (uid == 0) {
+        return 0;
+    }
+
+    let mixed = serial ^ 0x5a5a5a5a5a5a5a5a;
+    if (mixed == 0x1337c0de) {
+        return 42;
+    }
+
+    // Second valid class: uid 7 with a serial ending in 0x4242.
+    if (uid == 7) {
+        if ((serial & 0xffff) == 0x4242) {
+            return 7;
+        }
+    }
+    return 0;
+}
+
+fn policy_digest(seed, rounds) {
+    let acc = 7;
+    let i = 0;
+    while (i < rounds) {
+        acc = (acc * 1103515245 + seed + i) ^ (acc >> 7);
+        i = i + 1;
+    }
+    return acc;
+}
